@@ -1,3 +1,4 @@
+"""État du jeu : circuit, voitures et déroulement de la course."""
 from constants import GameState, TILE_SIZE, CAR_MODELS, COLOR_P1, COLOR_P2, FPS
 from model.car import Car
 from model.circuit import Circuit
@@ -8,8 +9,10 @@ from model.item import create_item_boxes
 
 
 class GameModel:
+    """Contient les données du jeu et les règles de la course."""
 
     def __init__(self):
+        """Démarre dans le menu, sans circuit ni voiture."""
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
@@ -23,6 +26,11 @@ class GameModel:
         self.laps_to_win = 3
 
     def load_circuit(self, number: int | None = None) -> None:
+        """Charge le circuit numéro number (celui du menu par défaut).
+
+        Récupère aussi l'ordre des checkpoints et le nombre de tours,
+        puis place les voitures et les boîtes à objets.
+        """
         if number is None:
             number = self.selected_circuit
         data = CIRCUITS[number]
@@ -33,6 +41,11 @@ class GameModel:
         self.item_boxes = create_item_boxes(list(self.circuit.item_boxes))
 
     def spawn_car(self) -> None:
+        """Place les deux voitures au départ et remet la course à zéro.
+
+        Remet à zéro les tours, les checkpoints, le gagnant, les pièges
+        et relance le compte à rebours.
+        """
         col1, row1 = self.circuit.starts["1"]
         col2, row2 = self.circuit.starts["2"]
         # Création des deux voitures avec le modèle personnalisé choisi par chaque joueur
@@ -57,6 +70,12 @@ class GameModel:
         from model.effects import SlowEffect, StunEffect, InvincibilityEffect
 
     def update(self) -> None:
+        """Fait avancer la course d'une image (appelé 60 fois par seconde).
+
+        Gère le compte à rebours, les objets, les checkpoints dans l'ordre,
+        les tours, le gagnant, les boosts, puis déplace chaque voiture.
+        Une voiture qui tombe dans le vide revient à son dernier checkpoint.
+        """
         if self.state != GameState.RACING or self.circuit is None:
             return
         if self.countdown > -1:                                     
