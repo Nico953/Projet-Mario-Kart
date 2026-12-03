@@ -1,3 +1,4 @@
+"""Cases du circuit : terrain de chaque case et image affichée à l'écran."""
 import random
 import pygame
 from constants import TILE_SIZE
@@ -6,6 +7,10 @@ from model.terrain_tempo import ROAD, GRASS, DIRT
 IMAGES = {}
 
 def load_image(name):
+    """Charge une image de assets/tiles/ à la taille d'une case.
+
+    Chaque image n'est chargée qu'une fois puis gardée dans IMAGES.
+    """
     if name not in IMAGES:
         img = pygame.image.load("assets/tiles/" + name)
         IMAGES[name] = pygame.transform.scale(img, (TILE_SIZE, TILE_SIZE))
@@ -14,7 +19,14 @@ def load_image(name):
 TERRAIN_IMAGES = {ROAD: "road.png", GRASS: "grass.png", DIRT: "dirt.png"}
 
 class Tile:
+    """Une case du circuit, avec sa position, son terrain et son image."""
+
     def __init__(self, col, row, terrain, color):
+        """Crée une case à la colonne col et la ligne row.
+
+        terrain : effet sur la conduite (route, herbe, terre, glace).
+        color : couleur de la case, qui choisit aussi son dessin.
+        """
         self.col = col
         self.row = row
         self.terrain = terrain
@@ -22,11 +34,18 @@ class Tile:
         self.sprite = None
 
     def get_sprite(self, tile_size=TILE_SIZE):
+        """Renvoie l'image de la case, construite une seule fois."""
         if self.sprite is None:
             self.sprite = self.build_sprite(tile_size)
         return self.sprite
     
     def build_sprite(self, tile_size):
+        """Dessine l'image de la case selon sa couleur.
+
+        Route, herbe et terre utilisent les images du pack. Les autres cases
+        (mur, vide, arrivée, boost, glace, checkpoint) sont dessinées avec
+        pygame. Une couleur inconnue donne une case de couleur unie.
+        """
 
         # Route, herbe, terre : images du pack
         if self.color == (80, 80, 90) or self.color == (50, 140, 60) or self.color == (155, 118, 83):
