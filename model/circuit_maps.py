@@ -1,3 +1,9 @@
+"""Plans des circuits, écrits avec une lettre par case.
+
+LEGEND donne le terrain et la couleur de chaque lettre.
+CIRCUITS donne pour chaque circuit son plan, l'ordre des checkpoints
+de chaque joueur et le nombre de tours.
+"""
 from model.terrain_tempo import ROAD, GRASS, DIRT, ICE
 from model.tile import Tile
 from model.circuit import Circuit
@@ -25,18 +31,19 @@ LEGEND = {
 
 CIRCUIT_1 = [
     "WWWWWWWWWWWWWWWW",
-    "WRRRRL1RR2RRRRRW",
-    "WRRRRLRRRRRRRRRW",
+    "WRRRRLRRR2RRRRRW",
+    "WRRRRLRRR1RRRRRW",
     "WRRGGGGGGGGGGBBW",
     "WRRGGGVGVGGGGRRW",
     "WRRGVRIIIIRGGRRW",
     "WMMGVRIIIIRGGRRW",
     "WRRGGCCWWCCGGRRW",
     "WRRGGRRGGRRGGRRW",
-    "WRRCRRRGGRRDDCRW",   
-    "WRRCRRRGGRRDDCRW",   
+    "WRRCRRRGGRRDDCRW",
+    "WRRCRRRGGRRDDCRW",
     "WWWWWWWWWWWWWWWW",
 ]
+
 CIRCUIT_2 = [
     "WWWWWWWWWWWWWWWW",
     "WVGGGGRCCRGGGGVW",
@@ -51,6 +58,7 @@ CIRCUIT_2 = [
     "WGGGGGRCCRGGGGGW",
     "WWWWWWWWWWWWWWWW",
 ]
+
 CIRCUIT_3 = [
     "WWWWWWWWWWWWWWWW",
     "WVRRRRVVVVRRRRVW",
@@ -66,28 +74,37 @@ CIRCUIT_3 = [
     "WWWWWWWWWWWWWWWW",
 ]
 
+
 def build_circuit(layout):
+    """Construit un Circuit à partir d'un plan en lettres.
+
+    Crée une Tile par lettre et repère les cases spéciales : départs,
+    murs, checkpoints, arrivée, vides, boosts et boîtes à objets.
+    Les cases C qui se touchent forment un seul checkpoint.
+    """
     grid = []
-    starts = {}  
-    walls  =set()  
-    checkpoints = []  
-    finish = set()  
+    starts = {}
+    walls = set()
+    checkpoints = []
+    finish = set()
     voids = set()
-    boosts = set()  
-    item_boxes = set()                          
+    boosts = set()
+    item_boxes = set()
     for row_idx, line in enumerate(layout):
         row = []
         for col_idx, letter in enumerate(line):
             terrain, color = LEGEND[letter]
             row.append(Tile(col_idx, row_idx, terrain, color))
-            if letter in "12":                       
-                starts[letter] = (col_idx, row_idx)  
+            if letter in "12":
+                starts[letter] = (col_idx, row_idx)
             if letter == "W":
-                walls.add((col_idx, row_idx))          
+                walls.add((col_idx, row_idx))
             if letter == "C":
                 group = None
                 for g in checkpoints:
-                    if (col_idx - 1, row_idx) in g or (col_idx, row_idx - 1) in g:
+                    left = (col_idx - 1, row_idx)
+                    up = (col_idx, row_idx - 1)
+                    if left in g or up in g:
                         group = g
                 if group is None:
                     group = set()
@@ -96,7 +113,7 @@ def build_circuit(layout):
             if letter == "L":
                 finish.add((col_idx, row_idx))
             if letter == "V":
-                voids.add((col_idx, row_idx)) 
+                voids.add((col_idx, row_idx))
             if letter == "B":
                 boosts.add((col_idx, row_idx))
             if letter == "M":
@@ -110,10 +127,11 @@ def build_circuit(layout):
     circuit.voids = voids
     circuit.boosts = boosts
     circuit.item_boxes = item_boxes
-
     return circuit
+
+
 CIRCUITS = [
     {"layout": CIRCUIT_1, "order": [[3, 1, 0, 2], [3, 1, 0, 2]], "laps": 3},
-    {"layout": CIRCUIT_2, "order": [[2, 1, 0], [2, 1, 0]], "laps": 5},   
+    {"layout": CIRCUIT_2, "order": [[2, 1, 0], [2, 1, 0]], "laps": 5},
     {"layout": CIRCUIT_3, "order": [[2, 0, 3, 1], [3, 1, 2, 0]], "laps": 3},
 ]
