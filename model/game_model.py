@@ -39,6 +39,10 @@ class GameModel:
         spec1 = CAR_MODELS[self.selected_models[0]]
         spec2 = CAR_MODELS[self.selected_models[1]]
         self.cars = [Car(col1, row1, COLOR_P1, spec1), Car(col2, row2, COLOR_P2, spec2)]
+        # Circuit 1 : la course part vers la droite
+        if self.selected_circuit == 0:
+            for car in self.cars:
+                car.angle = 0
         self.laps = [0 for car in self.cars]
         self.next_cp = [0 for car in self.cars]
         self.winner = None
