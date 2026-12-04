@@ -103,10 +103,8 @@ class GameModel:
                 if pos in self.circuit.finish and self.next_cp[i] == len(order):
                     self.laps[i] += 1
                     self.next_cp[i] = 0
-                    print("Voiture", i + 1, "tour", self.laps[i])
                 if self.laps[i] >= self.laps_to_win and self.winner is None:
                     self.winner = i + 1
-                    print("Gagnant : voiture", self.winner)
                     self.sound_events.append("win")
                 if pos in self.circuit.boosts:
                     if not self.on_boost[i]:
