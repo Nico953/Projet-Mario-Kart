@@ -116,7 +116,6 @@ model/
     circuit_maps.py         plans des circuits et construction
     terrain_tempo.py        propriétés des terrains (traction, dérapage)
     item.py                 objets, pièges et blocs d'objet
-    special_blocks.py       blocs à effet spécial
     game_model.py           état de la course : tours, points de passage, vainqueur
 view/
     game_view.py            affichage du menu, de la course et du vainqueur
@@ -125,6 +124,16 @@ controller/
     input_handler.py        touches des deux joueurs
 assets/                     images et sons (voir assets/LICENSE.txt)
 ```
+
+## Utilisation de l'IA
+
+Un outil d'intelligence artificielle générative a été utilisé ponctuellement comme support pédagogique :
+
+- Compréhension des messages d'erreur Python et Pygame.
+- Aide au débogage et à la résolution de problèmes.
+- Explication du fonctionnement global du projet et de la logique du code (comme un tuteur).
+- Aide à la rédaction et à la reformulation.
+
 
 ## Crédits
 
