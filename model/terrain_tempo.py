@@ -8,6 +8,7 @@ class TerrainTempo:
 
     def __init__(self, traction: float, drift_threshold: float,
                  drift_friction: float):
+        """Enregistre l'adhérence, le seuil de dérapage et le frottement latéral du terrain."""
         self.traction = traction
         self.drift_threshold = drift_threshold
         self.drift_friction = drift_friction

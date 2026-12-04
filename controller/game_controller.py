@@ -10,10 +10,13 @@ from view.game_view import GameView
 from controller.input_handler import InputHandler, PLAYER_1_KEYS, PLAYER_2_KEYS
 import math
 
+
 class GameController:
+    """Contrôleur principal : gère la boucle de jeu, les touches et relie le modèle à la vue."""
 
     def __init__(self):
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        """Crée la fenêtre, l'horloge, le modèle, la vue et charge les sons."""
+        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))  # fenêtre principale
         self.clock = pygame.time.Clock()
         self.model = GameModel()
         self.view = GameView(self.screen)
@@ -21,25 +24,26 @@ class GameController:
         self.running = True
         self.load_sounds()
         self.last_step = None
+
     def run(self) -> None:
+        """Boucle principale du jeu exécutée 60 fois par seconde."""
         while self.running:
             self.handle_events()
             self.update()
             self.render()
-            self.clock.tick(FPS)
+            self.clock.tick(FPS)  # limite le jeu à 60 images par seconde
 
     def handle_events(self) -> None:
+        """Récupère les événements ponctuels (fermeture de fenêtre, appui sur une touche)."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.quit()
-
             elif event.type == pygame.KEYDOWN:
                 self.handle_keydown(event.key)
 
     def handle_keydown(self, key: int) -> None:
-
+        """Redirige la touche pressée vers la gestion du menu ou de la course."""
         state = self.model.state
-
         if state == GameState.MENU:
             self.handle_menu_key(key)
         elif state == GameState.RACING:
@@ -49,17 +53,15 @@ class GameController:
         """Gère le changement de modèle de voiture, de circuit et le lancement de la course."""
         nb_models = len(CAR_MODELS)
         nb_circuits = len(CIRCUITS)
-        # Joueur 1 : sélection du modèle avec Q et D
+        # % (modulo) permet de revenir au début de la liste quand on dépasse la fin
         if key == pygame.K_q:
             self.model.selected_models[0] = (self.model.selected_models[0] - 1) % nb_models
         elif key == pygame.K_d:
             self.model.selected_models[0] = (self.model.selected_models[0] + 1) % nb_models
-        # Joueur 2 : sélection du modèle avec les flèches gauche et droite
         elif key == pygame.K_LEFT:
             self.model.selected_models[1] = (self.model.selected_models[1] - 1) % nb_models
         elif key == pygame.K_RIGHT:
             self.model.selected_models[1] = (self.model.selected_models[1] + 1) % nb_models
-        # Sélection du circuit avec Z/S ou Haut/Bas
         elif key in (pygame.K_z, pygame.K_UP):
             self.model.selected_circuit = (self.model.selected_circuit - 1) % nb_circuits
         elif key in (pygame.K_s, pygame.K_DOWN):
@@ -74,8 +76,8 @@ class GameController:
         if player_idx >= len(self.model.cars):
             return
         car = self.model.cars[player_idx]
-        if getattr(car, "held_item", None) is not None:
-            car.held_item.use(car, self.model)
+        if car.held_item is not None:
+            car.held_item.use(car, self.model)  # polymorphisme : appelle use() selon l'objet tenu
             car.held_item = None
 
     def handle_racing_key(self, key: int) -> None:
@@ -90,16 +92,19 @@ class GameController:
             self.start_race()
 
     def update(self) -> None:
+        """Lit les touches maintenues, met à jour la physique de la course et joue les sons."""
         if self.model.state != GameState.RACING:
             return
 
         inputs = self.input_handler.get_inputs()
+        # zip() associe chaque voiture aux touches du bon joueur par paires (voiture 1 + J1, etc.)
         for car, player_input in zip(self.model.cars, inputs):
             self.apply_input(car, player_input)
         self.model.update()
         self.play_sounds()
 
     def apply_input(self, car, player_input) -> None:
+        """Transmet les actions du clavier (accélérer, freiner, tourner) à la voiture."""
         if player_input['accelerate']:
             car.accelerate()
         if player_input['brake']:
@@ -110,12 +115,15 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
+        """Demande à la vue de redessiner l'écran."""
         self.view.draw(self.model)
 
     def quit(self) -> None:
+        """Arrête la boucle de jeu et ferme le programme."""
         self.running = False
         pygame.quit()
         sys.exit()
+
     def load_sounds(self) -> None:
         """Charge les voix du compte à rebours et les sons de boost et de victoire."""
         voice = "assets/sounds/voice/"

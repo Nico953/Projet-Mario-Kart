@@ -84,12 +84,14 @@ def build_circuit(layout):
     """
     grid = []
     starts = {}
-    walls = set()
+    walls = set()  # set = ensemble sans doublons, très rapide pour tester "case in walls"
     checkpoints = []
     finish = set()
     voids = set()
     boosts = set()
     item_boxes = set()
+
+    # enumerate donne à la fois l'indice (row_idx) et l'élément (line)
     for row_idx, line in enumerate(layout):
         row = []
         for col_idx, letter in enumerate(line):
@@ -100,6 +102,7 @@ def build_circuit(layout):
             if letter == "W":
                 walls.add((col_idx, row_idx))
             if letter == "C":
+                # Regroupe deux cases C adjacentes (à gauche ou au-dessus) dans le même checkpoint
                 group = None
                 for g in checkpoints:
                     left = (col_idx - 1, row_idx)
@@ -119,6 +122,7 @@ def build_circuit(layout):
             if letter == "M":
                 item_boxes.add((col_idx, row_idx))
         grid.append(row)
+
     circuit = Circuit(grid)
     circuit.starts = starts
     circuit.walls = walls

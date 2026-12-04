@@ -8,8 +8,8 @@ Projet de Programmation Orientée Objet (Python / pygame-ce), Sorbonne Universit
 | Membre | Partie principale |
 |---|---|
 | Nicolas Adam | Voitures : physique, dérapage, commandes, effets, collisions |
-| Youssef Farrag | Circuits : terrains, points de passage, tours, vide, boosts |
-| Anis | Interface et objets : menus, affichage, objets, personnalisation, sons |
+| Youssef Farrag | Circuits : terrains, points de passage, tours, vide, boosts, sons |
+| Anis Brahimi | Interface et objets : menus, affichage, objets, personnalisation|
 
 ## Installation
 

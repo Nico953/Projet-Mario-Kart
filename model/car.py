@@ -1,6 +1,6 @@
 import math
 import pygame
-from model.terrain_tempo import ROAD 
+from model.terrain_tempo import ROAD
 from constants import (
     CAR_ACCELERATION, CAR_TURN_RATE, CAR_AIR_DRAG, WALL_BOUNCE,
     CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
@@ -8,47 +8,33 @@ from constants import (
 
 
 def build_car_surface(color: tuple[int, int, int], design: str = "sport") -> pygame.Surface:
-    """Dessine la voiture pointée vers la droite selon le design choisi dans le menu."""
+    """Dessine la voiture pointée vers la droite selon le modèle choisi dans le menu."""
+    # SRCALPHA = active la transparence autour de la voiture pour éviter un rectangle noir sur la route
     surf = pygame.Surface((CAR_HEIGHT, CAR_WIDTH), pygame.SRCALPHA)
-    w, h = CAR_HEIGHT, CAR_WIDTH
-    dark = tuple(max(0, c - 70) for c in color)
-    light = tuple(min(255, c + 65) for c in color)
-    wheel = (25, 25, 30)
-    cockpit = (35, 45, 65)
+    w, h = CAR_HEIGHT, CAR_WIDTH  # w = longueur (50px), h = largeur (30px)
 
-    # Dessine les 4 roues communes à tous les modèles
-    for wx, wy in [(6, 0), (w - 16, 0), (6, h - 4), (w - 16, h - 4)]:
-        pygame.draw.rect(surf, wheel, (wx, wy, 10, 4), border_radius=2)
+    # 4 roues noires aux quatre coins : (x, y, largeur, hauteur)
+    pygame.draw.rect(surf, (20, 20, 20), (6, 0, 10, 4))
+    pygame.draw.rect(surf, (20, 20, 20), (w - 16, 0, 10, 4))
+    pygame.draw.rect(surf, (20, 20, 20), (6, h - 4, 10, 4))
+    pygame.draw.rect(surf, (20, 20, 20), (w - 16, h - 4, 10, 4))
 
     if design == "formula":
-        # Formule 1 : aileron arrière, nez pointu et aileron avant
-        pygame.draw.rect(surf, dark, (1, 3, 5, h - 6), border_radius=1)
-        pygame.draw.polygon(surf, color, [
-            (6, 6), (w - 14, 8), (w - 2, h // 2), (w - 14, h - 8), (6, h - 6)
-        ])
-        pygame.draw.rect(surf, light, (w - 6, 3, 5, h - 6), border_radius=1)
-        pygame.draw.ellipse(surf, cockpit, (18, 9, 12, h - 18))
+        # Formule 1 : aileron arrière, corps fin, aileron avant blanc
+        pygame.draw.rect(surf, color, (2, 4, 6, h - 8))
+        pygame.draw.rect(surf, color, (8, 8, w - 14, h - 16))
+        pygame.draw.rect(surf, (255, 255, 255), (w - 6, 4, 4, h - 8))
     elif design == "muscle":
-        # Dragster : carrosserie massive avec double bande blanche
-        pygame.draw.rect(surf, color, (2, 2, w - 4, h - 4), border_radius=3)
-        pygame.draw.rect(surf, (245, 245, 245), (4, h // 2 - 4, w - 10, 3))
-        pygame.draw.rect(surf, (245, 245, 245), (4, h // 2 + 1, w - 10, 3))
-        pygame.draw.rect(surf, cockpit, (16, 6, 11, h - 12), border_radius=2)
-        pygame.draw.rect(surf, dark, (w - 12, 7, 7, h - 14), border_radius=1)
+        # Dragster : carrosserie large avec une bande blanche au milieu
+        pygame.draw.rect(surf, color, (2, 3, w - 4, h - 6))
+        pygame.draw.rect(surf, (255, 255, 255), (4, h // 2 - 2, w - 8, 4))
     elif design == "compact":
-        # Agile : châssis plus court et arrondi
-        pygame.draw.rect(surf, color, (6, 3, w - 10, h - 6), border_radius=9)
-        pygame.draw.rect(surf, light, (12, 6, w - 22, h - 12), border_radius=6)
-        pygame.draw.ellipse(surf, cockpit, (20, 6, 13, h - 12))
+        # Agile : voiture plus courte avec coins arrondis (border_radius)
+        pygame.draw.rect(surf, color, (8, 4, w - 14, h - 8), border_radius=8)
     else:
-        # Équilibrée ("sport") : carrosserie profilée avec pare-brise et phares
-        pygame.draw.rect(surf, color, (3, 3, w - 6, h - 6), border_radius=6)
-        pygame.draw.rect(surf, dark, (3, 4, 4, h - 8), border_radius=2)
-        pygame.draw.polygon(surf, cockpit, [
-            (24, 6), (34, 8), (34, h - 8), (24, h - 6)
-        ])
-        pygame.draw.rect(surf, (255, 245, 190), (w - 6, 5, 3, 5))
-        pygame.draw.rect(surf, (255, 245, 190), (w - 6, h - 10, 3, 5))
+        # Équilibrée ("sport") : carrosserie classique avec pare-brise à droite (l'avant)
+        pygame.draw.rect(surf, color, (3, 4, w - 6, h - 8), border_radius=5)
+        pygame.draw.rect(surf, (40, 50, 70), (25, 7, 10, h - 14))
 
     return surf
 
@@ -63,18 +49,21 @@ class Car:
     def __init__(self, start_col: int, start_row: int,
                  color: tuple[int, int, int] = (255, 0, 0),
                  model_spec: dict | None = None):
-        self.position = pygame.Vector2(start_col * TILE_SIZE + TILE_SIZE / 2,start_row * TILE_SIZE + TILE_SIZE / 2)
+        """Initialise la position, la physique, les effets et le modèle choisi de la voiture."""
+        # Vector2 stocke deux coordonnées (x, y) pour faciliter les calculs de déplacement
+        self.position = pygame.Vector2(start_col * TILE_SIZE + TILE_SIZE / 2, start_row * TILE_SIZE + TILE_SIZE / 2)
         self.velocity = pygame.Vector2(0, 0)
         self.angle = 270.0
-        self.throttle = 0    
-        self.steering = 0   
+        self.throttle = 0  # gaz : 1 = accélère, -1 = freine/recule, 0 = rien
+        self.steering = 0  # volant : 1 = gauche, -1 = droite, 0 = tout droit
         self.terrain = ROAD
         self.drifting = False
         self.color = color
         self.effects = []
         self.acceleration_factor = 1.0
         self.invincible = False
-        self.held_item = None
+        self.held_item = None  # objet actuellement tenu par le joueur (None si aucun)
+
         # Caractéristiques et design du modèle choisi dans le menu
         spec = model_spec or {}
         self.model_name = spec.get("name", "Équilibrée")
@@ -85,11 +74,11 @@ class Car:
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        """Demande une acceleration pour la prochaine mise a jour."""
+        """Demande une accélération pour la prochaine mise à jour."""
         self.throttle = 1
 
     def brake(self) -> None:
-        """Demande un freinage ou une marche arriere si la voiture est arretee."""
+        """Demande un freinage ou une marche arrière si la voiture est arrêtée."""
         self.throttle = -1
 
     def turn_left(self) -> None:
@@ -101,7 +90,7 @@ class Car:
         self.steering = -1
 
     def add_effect(self, effect) -> None:
-        """Ajoute un effet à la voiture, sauf s'il est negatif et qu'elle est invincible."""
+        """Ajoute un effet à la voiture, sauf s'il est négatif et qu'elle est invincible."""
         if effect.harmful and self.invincible:
             return
         effect.on_start(self)
@@ -120,23 +109,26 @@ class Car:
         """Vecteur unitaire dans la direction où pointe la voiture.
         Le signe moins vient de l'axe y de l'écran, qui va vers le bas.
         """
+        # math.radians() convertit les degrés en radians (obligatoire pour cos et sin)
         rad = math.radians(self.angle)
         return pygame.Vector2(math.cos(rad), -math.sin(rad))
-    
+
+    # frozenset() = ensemble vide non modifiable utilisé par défaut si aucun mur n'est donné
     def update_position(self, walls: set = frozenset()) -> None:
-        """Met a jour l'orientation, la vitesse et la position pour une image.
-        La vitesse est décomposee en une partie longitudinale, dans l'axe de
-        la voiture et une partie latérale. La partie laterale
-        décide si la voiture adhere ou derape, selon le terrain.
+        """Met à jour l'orientation, la vitesse et la position pour une image.
+        La vitesse est décomposée en une partie longitudinale, dans l'axe de
+        la voiture et une partie latérale. La partie latérale
+        décide si la voiture adhère ou dérape, selon le terrain.
         """
         self.update_effects()
+        # dot() = produit scalaire : mesure la vitesse réelle dans l'axe où pointe la voiture
         speed = self.velocity.dot(self.forward())
         # Prise en compte de la maniabilité du modèle choisi
         self.angle += self.steering * CAR_TURN_RATE * self.model_handling * speed
         front = self.forward()
-        side = pygame.Vector2(-front.y, front.x)
-        v_long = self.velocity.dot(front)
-        v_lat = self.velocity.dot(side)
+        side = pygame.Vector2(-front.y, front.x)  # vecteur perpendiculaire (sur le côté)
+        v_long = self.velocity.dot(front)  # vitesse vers l'avant
+        v_lat = self.velocity.dot(side)    # vitesse de glissade sur le côté
         # Prise en compte de l'accélération du modèle choisi
         v_long += (self.throttle * CAR_ACCELERATION * self.model_acceleration * self.terrain.traction * self.acceleration_factor)
         self.drifting = abs(v_lat) > self.terrain.drift_threshold
@@ -177,13 +169,13 @@ class Car:
         else:
             self.position.y = next_y.y
 
-    
     def build_sprite(self) -> pygame.Surface:
-        """Dessine la voiture pointee vers la droite (angle 0)."""
+        """Dessine la voiture pointée vers la droite (angle 0)."""
         return build_car_surface(self.color, self.design)
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         """Renvoie l'image tournée selon l'angle et son rectangle centré."""
         rotated = pygame.transform.rotate(self.sprite, self.angle)
+        # get_rect(center=...) place le centre de l'image pile sur la position de la voiture
         rect = rotated.get_rect(center=(int(self.position.x), int(self.position.y)))
         return rotated, rect

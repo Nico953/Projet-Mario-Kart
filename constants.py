@@ -1,8 +1,8 @@
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
-FPS = 60
+FPS = 60  # images par seconde
 
-TILE_SIZE = 64
+TILE_SIZE = 64  # taille d'une case en pixels
 GRID_COLS = 16
 GRID_ROWS = 12
 
@@ -15,11 +15,12 @@ CAR_HEIGHT = 50
 
 
 class GameState:
+    """États possibles du jeu (menu ou course en cours)."""
     MENU = "menu"
     RACING = "racing"
 
 
-# --- Couleurs UI ---
+# --- Couleurs UI (Rouge, Vert, Bleu) ---
 COLOR_BG = (15, 15, 25)
 COLOR_TEXT = (240, 240, 240)
 COLOR_ACCENT = (255, 200, 0)

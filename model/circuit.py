@@ -1,26 +1,26 @@
 """Grille du circuit et accès aux cases par position."""
-from model.road_tile import RoadTile
+from model.tile import Tile
 from constants import TILE_SIZE
 
 
 class Circuit:
     """Grille de cases qui forme un circuit."""
 
-    def __init__(self,  grid: list[list[RoadTile]]):
+    def __init__(self, grid: list[list[Tile]]):
         """Garde la grille et calcule son nombre de lignes et de colonnes."""
         self.grid = grid
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
-    def get_tile(self, col: int, row: int) -> RoadTile | None:
+    def get_tile(self, col: int, row: int) -> Tile | None:
         """Renvoie la case à (col, row), ou None hors de la grille."""
         if 0 <= row < self.rows and 0 <= col < self.cols:
             return self.grid[row][col]
         return None
 
-    def get_tile_at_pixel(self, px: float, py: float) -> RoadTile | None:
+    def get_tile_at_pixel(self, px: float, py: float) -> Tile | None:
         """Renvoie la case qui contient le point (px, py) en pixels."""
-        col = int(px // TILE_SIZE)
+        col = int(px // TILE_SIZE)  # // = division entière pour convertir les pixels en numéro de case
         row = int(py // TILE_SIZE)
         return self.get_tile(col, row)
 
